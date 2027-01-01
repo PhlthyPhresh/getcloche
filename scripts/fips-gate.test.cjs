@@ -44,9 +44,9 @@ test('the archive digest in the script is the Security Policy digest', () => {
 
 test('Dockerfile: both golang stages are the pinned digest, the build stage keeps CGO_ENABLED=0 and no compiler, the test stage is not the last', () => {
   const text = read('meet-signal/Dockerfile');
-  assert.equal(PINNED, 'golang:1.26.11-alpine@sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0f5496aaef9e6ae85ddf92d02ab');
+  assert.equal(PINNED, 'golang:1.26.12-alpine@sha256:d8fb4fff81351d1107e8cf6e1e542e556dcb78bb55e70631c65813e4a4e685dd');
   assert.equal(validateDockerfile(text), 2);
-  assert.throws(() => validateDockerfile(text.replace(/golang:1\.26\.11-alpine@sha256:[0-9a-f]{64} AS build/, 'golang:1.26-alpine AS build')), /not the pinned image/);
+  assert.throws(() => validateDockerfile(text.replace(/golang:1\.26\.12-alpine@sha256:[0-9a-f]{64} AS build/, 'golang:1.26-alpine AS build')), /not the pinned image/);
   const stages = text.split(/^FROM /m).slice(1);
   const build = stages.find((s) => /^\S+ AS build\b/.test(s));
   const test_ = stages.find((s) => /^\S+ AS fips-test\b/.test(s));

@@ -20,12 +20,12 @@ const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
 
-const PINNED = 'golang:1.26.11-alpine@sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0f5496aaef9e6ae85ddf92d02ab';
+const PINNED = 'golang:1.26.12-alpine@sha256:d8fb4fff81351d1107e8cf6e1e542e556dcb78bb55e70631c65813e4a4e685dd';
 // The digest the Security Policy for CMVP #5247 gives for lib/fips140/v1.0.0-c2097c7c.zip (section 11.1).
 const ARCHIVE_SHA256 = 'daf3614e0406f67ae6323c902db3f953a1effb199142362a039e7526dfb9368b';
 const SKIP_NAME = 'TestShareBurstIsRateLimitedAndCoalesced';
 const SKIP = `^${SKIP_NAME}$`;
-const IMAGE_TAG = 'latch-fips-test:go1.26.11';
+const IMAGE_TAG = 'latch-fips-test:go1.26.12';
 
 // The in-container script. Every `-skip` it contains must be SKIP, nothing else.
 function containerScript() {

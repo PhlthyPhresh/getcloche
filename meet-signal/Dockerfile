@@ -15,7 +15,7 @@ COPY design/ ./design/
 COPY --from=wasm /out/ ./client/pkg/
 RUN npm run build
 
-FROM golang:1.26.11-alpine@sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0f5496aaef9e6ae85ddf92d02ab AS build
+FROM golang:1.26.12-alpine@sha256:d8fb4fff81351d1107e8cf6e1e542e556dcb78bb55e70631c65813e4a4e685dd AS build
 # Empty for every shipped image. Only docker-compose.sharetest.yml passes
 # latch_sharetest, for the SCREEN-01 19a test image.
 ARG GO_TAGS=
@@ -41,7 +41,7 @@ RUN cd meet-signal && go mod download \
 # image plus a C compiler, which the race detector needs; the shipped build
 # stage above keeps CGO_ENABLED=0 and has no compiler. The source is bind-mounted
 # at run time because .dockerignore excludes *_test.go.
-FROM golang:1.26.11-alpine@sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0f5496aaef9e6ae85ddf92d02ab AS fips-test
+FROM golang:1.26.12-alpine@sha256:d8fb4fff81351d1107e8cf6e1e542e556dcb78bb55e70631c65813e4a4e685dd AS fips-test
 RUN apk add --no-cache build-base
 WORKDIR /src/meet-signal
 

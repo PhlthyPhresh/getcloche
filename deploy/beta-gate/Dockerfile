@@ -1,6 +1,6 @@
 # Beta gatekeeper image. Build context: deploy/beta-gate. Standard library only, no module downloads.
 # Same pinned Go image as meet-signal/Dockerfile; it is multi-arch (amd64 and the arm64 beta VM).
-FROM golang:1.26.11-alpine@sha256:ecb67f987aa1a57794c91d19ade7ae0209f2f0f5496aaef9e6ae85ddf92d02ab AS build
+FROM golang:1.26.12-alpine@sha256:d8fb4fff81351d1107e8cf6e1e542e556dcb78bb55e70631c65813e4a4e685dd AS build
 WORKDIR /src
 COPY go.mod *.go ./
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/beta-gate . && mkdir -p /out/data

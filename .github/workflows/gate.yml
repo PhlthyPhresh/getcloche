@@ -4,20 +4,44 @@
 # it does not test the merge with main; a stale branch is re-gated after merging main.
 name: gate
 
+# Runs only where it can find something: draft pull requests wait until they are marked ready,
+# and changes that touch nothing the gate builds or tests (docs, design, archived artifacts, the
+# Linux app, Markdown) skip it. A newer push to a pull request cancels the older run; pushes to
+# main each run to the end, so every merge keeps its own GATE line.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore:
+      - 'docs/**'
+      - 'design/**'
+      - 'artifacts/**'
+      - 'linux/**'
+      - '.claude/**'
+      - '.design-sync/**'
+      - '**/*.md'
+      - 'LICENSE'
   push:
     branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - 'design/**'
+      - 'artifacts/**'
+      - 'linux/**'
+      - '.claude/**'
+      - '.design-sync/**'
+      - '**/*.md'
+      - 'LICENSE'
 
 permissions:
   contents: read
 
 concurrency:
   group: gate-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   gate:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -39,10 +63,26 @@ jobs:
           go-version-file: meet-signal/go.mod
           cache-dependency-path: meet-signal/go.sum
 
+      # wasm-pack is built from source once and cached by version; the MLS crate's build output is
+      # cached from main, so pull requests start warm.
+      - name: Cache wasm-pack
+        id: wasm-pack
+        uses: actions/cache@v4
+        with:
+          path: ~/.cargo/bin/wasm-pack
+          key: wasm-pack-0.15.0-${{ runner.os }}-${{ runner.arch }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: mls-wasm -> target
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
       - name: Install the WASM toolchain
-        run: |
-          rustup target add wasm32-unknown-unknown
-          cargo install wasm-pack --version 0.15.0 --locked
+        run: rustup target add wasm32-unknown-unknown
+
+      - name: Install wasm-pack
+        if: steps.wasm-pack.outputs.cache-hit != 'true'
+        run: cargo install wasm-pack --version 0.15.0 --locked
 
       - run: npm ci
 
