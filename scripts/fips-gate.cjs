@@ -20,7 +20,7 @@ const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
 
-const PINNED = 'golang:1.26.12-alpine@sha256:22fd5e8c283a9b316d354936249e36b061c10f6861331230732988d7c39ad3af';
+const PINNED = 'golang:1.26.12-alpine@sha256:d8fb4fff81351d1107e8cf6e1e542e556dcb78bb55e70631c65813e4a4e685dd';
 // The digest the Security Policy for CMVP #5247 gives for lib/fips140/v1.0.0-c2097c7c.zip (section 11.1).
 const ARCHIVE_SHA256 = 'daf3614e0406f67ae6323c902db3f953a1effb199142362a039e7526dfb9368b';
 const SKIP_NAME = 'TestShareBurstIsRateLimitedAndCoalesced';
